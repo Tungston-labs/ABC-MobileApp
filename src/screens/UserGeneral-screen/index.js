@@ -44,15 +44,18 @@ const UserGeneral = ({ navigation, route }) => {
       setFormData(prev => ({
         ...prev,
         signal: signalData.rx_power?.toString() ?? '',
+        tx_power: signalData.tx_power?.toString() ?? '',
         olt_name: signalData.olt_ip ?? '',
         port: signalData.port ?? '',
       }));
 
       setLiveLastUpdated(
         signalData.updated_at
-          ? new Date(signalData.updated_at).toLocaleString('en-IN')
+          ? new Date(signalData.updated_at).toLocaleDateString('en-GB')
           : ''
       );
+
+
     } catch (error) {
       console.log('Signal API Error:', error);
     }
@@ -97,7 +100,7 @@ const UserGeneral = ({ navigation, route }) => {
               { label: 'E-mail ID', key: 'email' },
               { label: 'Username', key: 'username' },
               { label: 'LCO Ref', key: 'lco_ref' },
-              { label: 'Last Updated', key: 'last_updated' },
+              { label: 'Signal Updated', key: 'last_updated' },
             ].map((item, index) => (
               <View key={index} style={styles.inputGroup}>
                 <Text style={styles.label}>{item.label}</Text>
@@ -155,16 +158,24 @@ const UserGeneral = ({ navigation, route }) => {
               { label: 'MAC ID', key: 'mac_id' },
               { label: 'OLT', key: 'olt_name' },
               { label: 'Port', key: 'port' },
-              { label: 'Signal', key: 'signal' },
+              { label: 'RX Signal Power', key: 'signal', unit: 'dBm' },
+              { label: 'TX Signal Power', key: 'tx_power', unit: 'dBm' },
               { label: 'KSEB Post', key: 'kseb_post' },
-              { label: 'Distance', key: 'distance' },
+              { label: 'Distance', key: 'distance', unit: 'm' },
             ].map((item, index) => (
               <View key={index} style={styles.inputGroup}>
                 <Text style={styles.label}>{item.label}</Text>
                 <TextInput
-                  style={[styles.input, item.key === 'distance' && styles.multilineInput]}
-                  value={`${formData?.[item.key] || ''}`}
-                  editable={isEditing}
+                  style={[
+                    styles.input,
+                    item.key === 'distance' && styles.multilineInput,
+                  ]}
+                  value={
+                    formData?.[item.key] != null && formData[item.key] !== ''
+                      ? `${formData[item.key]}${item.unit ? ` ${item.unit}` : ''}`
+                      : '-'
+                  }
+                  editable={isEditing && !['signal', 'tx_power'].includes(item.key)}
                   multiline={item.key === 'distance'}
                   onChangeText={(text) => handleChange(item.key, text)}
                 />
